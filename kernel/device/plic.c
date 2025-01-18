@@ -5,8 +5,8 @@
  *  to the interrupt vector (see '__traps' in bootstrap.s).
  */
 
-#include <barelib.h>
-#include <interrupts.h>
+#include "barelib.h"
+#include "interrupts.h"
 
 #define TRAP_EXTERNAL_ENABLE 0x200
 #define EXTERNAL_PENDING_ADDR 0xc001000
@@ -25,8 +25,8 @@ void init_plic(void) {
 }
 
 
-/* 
- * This function is automatically triggered whenver an external 
+/*
+ * This function is automatically triggered whenver an external
  * event occurs.  (see '__traps' in bootstrap.s)
  */
 s_interrupt handle_plic(void) {

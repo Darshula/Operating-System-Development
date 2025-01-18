@@ -1,7 +1,7 @@
 #ifndef H_INTERRUPT
 #define H_INTERRUPT
 
-#include <barelib.h>
+#include "barelib.h"
 
 void init_interrupts(void);        /*  Set up supervisor mode interrupt vector     */
 uint32 set_interrupt(uint32);      /*  Turn on an interrupt for a specific signal  */

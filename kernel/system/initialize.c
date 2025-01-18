@@ -1,11 +1,13 @@
-#include <barelib.h>
-#include <interrupts.h>
+#include "bareio.h"
+#include "barelib.h"
+#include "interrupts.h"
 
 void display_kernel_info(void) {
   /* Pre-boot student code goes here */
   /* ------------------------------- */
 
-  
+  kprintf("Kernel start: %d", text_start);
+  kprintf("\n");
 
   /* ------------------------------- */
 }

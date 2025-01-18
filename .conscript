@@ -41,7 +41,7 @@ def do_checkout(target, source, env):
     try:
         os.mkdir(os.path.join("kernel", "testing"))
     except OSError: pass
-    
+
     for fname in os.listdir(".setup"):
         parts = fname.split('-')
         if parts[1] == milestone:

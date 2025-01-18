@@ -1,5 +1,5 @@
-#include <barelib.h>
-#include <interrupts.h>
+#include "barelib.h"
+#include "interrupts.h"
 
 #define UART_PRIO_ADDR        0xc000028   /*  These  values and  addresses  are used to  setup  */
 #define UART_ENABLE           0x400       /*  the UART on the PLIC.  The addresses must be set  */

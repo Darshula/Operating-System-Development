@@ -1,4 +1,4 @@
-#include <barelib.h>
+#include "barelib.h"
 
 /*
  *  This file contains code for handling exceptions generated
@@ -10,7 +10,7 @@
 
 void (*syscall_table[]) (void) = {
   /*  Add any new system calls here  */
-  
+
 };
 
 extern int32 signum;
@@ -37,6 +37,5 @@ m_interrupt delegate_clk(void) {
  *  of attempting an instruction that triggers such a fault is undefined.
  */
 m_interrupt handle_exception(void) {
-  
-}
 
+}

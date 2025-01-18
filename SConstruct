@@ -9,12 +9,12 @@ options:
                 acts as a hard reset in the case were the build tools ever
                 fail to compile the most recent copy of your files.
 
-description: Runs the scons build tools. 
+description: Runs the scons build tools.
 
 Commands:
   checkout
       usage: scons checkout milestone=MILESTONE
-      
+    
       options:
         MILESTONE   A number between 1 and 10
 
@@ -24,7 +24,7 @@ Commands:
 
   build
     usage: scons [build]
-    
+
     descrption: Builds the image from the source files.  This command will
                 build two  products, a  `bareOS.img` and `tests.img` which
                 are used by the `run` and `test` commands respectively.
@@ -85,7 +85,7 @@ Commands:
 has_gnu = shutil.which("riscv64-unknown-linux-gnu-gcc")
 arch   = ARGUMENTS.get('arch', "riscv64-unknown-linux-gnu" if has_gnu is not None else "riscv64-unknown-elf")
 builder   = ".conscript"
-build_dir = ".build"
+build_dir = "build"
 inc_dir   = os.path.join("kernel", "include")
 ld_file   = os.path.join("kernel", "kernel.ld")
 map_file  = File(os.path.join(build_dir, "kernel.map"))
@@ -104,7 +104,7 @@ QEMU   = "qemu-system-riscv64"
 qflags = f"-M virt -bios none -chardev stdio,id=uart0{logfile} -serial chardev:uart0 -display none"
 GDB    = "-".join([arch, "gdb"])
 
-env = Environment(CC=CC, AS=AS, LINK=LD, QEMU=QEMU, GDB=GDB, CPPPATH=inc_dir, LINKFLAGS=lflags, memmap=map_file, qflags=qflags, port=PORT)
+env = Environment(CC=CC, AS=AS, LINK=LD, QEMU=QEMU, GDB=GDB, CPPPATH=inc_dir, LINKFLAGS=lflags, memmap=map_file, qflags=qflags, port=PORT, COMPILATIONDB_USE_ABSPATH=True)
 if not any([env.GetOption(c) for c in ["clean", "help"]]):
     try:
         env["milestone"] = ARGUMENTS["milestone"]
@@ -122,4 +122,7 @@ else:
     env["milestone"]="0"
 
 env.Append(ENV={"PATH": os.environ["PATH"]}, CFLAGS=cflags, ASFLAGS=aflags)
+env.Tool('compilation_db')
+cdb = env.CompilationDatabase('build/compile_commands.json')
+Alias('cdb', cdb)
 script = env.SConscript(builder, variant_dir=build_dir, duplicate=0, exports='env')
