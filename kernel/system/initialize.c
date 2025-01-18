@@ -6,12 +6,14 @@ void display_kernel_info(void) {
   /* Pre-boot student code goes here */
   /* ------------------------------- */
 
-  kprintf("Kernel start: %d", text_start);
-  kprintf("\n");
+  kprintf("Kernel start: %x\n", &text_start);
+  kprintf("--Kernel size: %d\n", &data_start - &text_start);
+  kprintf("Globals start: %x\n", &data_start);
+  kprintf("Heap/stack start: %x\n", &mem_start);
+  kprintf("--Free Memory Available: %d\n", &mem_end - &mem_start);
 
   /* ------------------------------- */
 }
-
 
 /*
  *  This function calls any initialization functions to set up
