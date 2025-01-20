@@ -10,7 +10,7 @@ ENTRY(_start)
 
 /*
   MEMORY MAP Globals
-  
+
   text_start  - Label at the address of the first instruction in the text segment
   text_end    - Label at the address directly after text segment
 
@@ -29,44 +29,44 @@ ENTRY(_start)
 */
 
 MEMORY {
-	_sysmem(RX!I) : ORIGIN =0x80000000, LENGTH =200K
-	_writable(WA) : ORIGIN =0x80000000+200K-4, LENGTH =127M
+    _sysmem(RX!I) : ORIGIN =0x80000000, LENGTH =200K
+    _writable(WA) : ORIGIN =0x80000000+200K-4, LENGTH =127M
 }
 
 SECTIONS {
-	.text : {
-	    PROVIDE(text_start = ABSOLUTE(.));
-	    *(.text.entry)
-	    *(.text .text.*)
-	    . = ALIGN(4);
-	    PROVIDE(text_end = ABSOLUTE(.));
-	} > _sysmem
+    .text : {
+        PROVIDE(text_start = ABSOLUTE(.));
+        *(.text.entry)
+        *(.text .text.*)
+        . = ALIGN(4);
+        PROVIDE(text_end = ABSOLUTE(.));
+    } > _sysmem
 
-	.rodata BLOCK(0x1000) : {
-	    PROVIDE(data_start = ABSOLUTE(.));
-	    *(.srodata .srodata.*)
-	    *(.rodata .rodata.*)
-	} > _sysmem
+    .rodata BLOCK(0x1000) : {
+        PROVIDE(data_start = ABSOLUTE(.));
+        *(.srodata .srodata.*)
+        *(.rodata .rodata.*)
+    } > _sysmem
 
-	.data : {
-	    PROVIDE(_kmap_write_start = ABSOLUTE(.));
-	    *(.sdata .sdata.*)
-	    *(.data .data.*)
-	    PROVIDE(data_end = ABSOLUTE(.));
-	} > _writable
+    .data : {
+        PROVIDE(_kmap_write_start = ABSOLUTE(.));
+        *(.sdata .sdata.*)
+        *(.data .data.*)
+        PROVIDE(data_end = ABSOLUTE(.));
+    } > _writable
 
-	.bss : {
-	    PROVIDE(bss_start = ABSOLUTE(.));
-	    *(.sbss .sbss.*)
-	    *(.bss .bss.*)
-	    PROVIDE(bss_end = ABSOLUTE(.));
-	} > _writable
+    .bss : {
+        PROVIDE(bss_start = ABSOLUTE(.));
+        *(.sbss .sbss.*)
+        *(.bss .bss.*)
+        PROVIDE(bss_end = ABSOLUTE(.));
+    } > _writable
 
-	. += 0x8000;
-	PROVIDE(_kmap_kstack_top = ABSOLUTE(.));
-	. += 0x1000;
+    . += 0x8000;
+    PROVIDE(_kmap_kstack_top = ABSOLUTE(.));
+    . += 0x1000;
 
-	PROVIDE(_kmap_global_ptr = data_start + 0x0800);
-	PROVIDE(mem_start = ABSOLUTE(.));
-	PROVIDE(mem_end = ORIGIN(_writable) + (LENGTH(_writable)) - 1);
+    PROVIDE(_kmap_global_ptr = data_start + 0x0800);
+    PROVIDE(mem_start = ABSOLUTE(.));
+    PROVIDE(mem_end = ORIGIN(_writable) + (LENGTH(_writable)) - 1);
 }

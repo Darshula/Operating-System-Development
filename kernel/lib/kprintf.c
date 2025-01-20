@@ -10,7 +10,7 @@
  *  argument list.
  */
 
-static int64 pow(int base, int power) {
+static int64 pow(int64 base, int power) {
   if (base == 0) {
     return 0;
   }
@@ -31,16 +31,13 @@ static void printNumber(int64 number, int base) {
   }
 
   char numAsStr[basePower + 1];
-  numAsStr[basePower] = '\0';
+  numAsStr[basePower] = NULL;
 
   for (int position = 0; position < basePower; ++position) {
     int64 nextNumber = (number / pow(base, basePower - position - 1) % base);
-    if (nextNumber > 9) {
-      nextNumber -= 10;
-      nextNumber += '1';
-    }
-    numAsStr[position] = '0' + nextNumber;
+    numAsStr[position] = nextNumber + (nextNumber < 10 ? '0' : ('a' - 10));
   }
+
   kprintf(numAsStr);
 }
 

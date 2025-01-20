@@ -67,7 +67,7 @@ static int pre_putc_3(void* result, char ch) {
     offset = 0;
   }
   else {
-    assert(lines[line_idx][offset] == ch, tests[2].results[line_idx], "sd", "FAIL - Character incorrect at position ", offset);
+    assert(lines[line_idx][offset] == ch, tests[2].results[line_idx], "sx", "FAIL - Character incorrect at position ", lines[line_idx]);
     offset += 1;
   }
   return 1;

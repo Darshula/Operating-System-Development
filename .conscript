@@ -1,8 +1,8 @@
 import os, shutil
 Import("env")
 
-img_file      = "bareOS.img"
-test_file     = "tests.img"
+img_file      = "build/bareOS.img"
+test_file     = "build/tests.img"
 
 def error(code, msg):
     print(msg)
@@ -98,7 +98,7 @@ run = env.Command(target="run_cmd", source=img_file, action=f"{env['QEMU']} -ker
 env.Depends(run, img)
 env.Alias("run", run)
 
-test = env.Command("test_cmd", source=tester, action=f"{env['QEMU']} -kernel {test_file} {env['qflags']}")
+test = env.Command(target="test_cmd", source=tester, action=f"{env['QEMU']} -kernel {test_file} {env['qflags']}")
 env.Depends(test, tester)
 env.Alias("test", test)
 
