@@ -1,5 +1,6 @@
 #include "bareio.h"
 #include "barelib.h"
+#include "shell.h"
 
 void initialize(void);
 void display_kernel_info(void);
@@ -13,10 +14,9 @@ void display_kernel_info(void);
 static void root_thread(void) {
   /* Post-boot student code goes here */
   /* -------------------------------- */
-  kprintf("Booted\n");
-  /* -------------------------------- */
-  // while (1) {
-  // }
+  while (true) {
+    shell("");
+  }
 }
 
 /*
