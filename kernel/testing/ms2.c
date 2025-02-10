@@ -185,9 +185,9 @@ static uint32 pre_getc_shell1(char* result) {
 static uint32 run_general(void) {
   t__analytics[HELLO_REF].postcall = (uint32 (*)())post_hello;
   t__analytics[ECHO_REF].postcall = (uint32 (*)())post_echo;
-  
+
   assert(1, tests[0].results[0], "");
-  
+
   builtin_hello("hello test string");
   builtin_echo("echo echo this text");
   t__reset();
@@ -197,7 +197,7 @@ static uint32 run_general(void) {
 static uint32 run_echo(void) {
   t__analytics[UART_PUTC_REF].precall = (uint32 (*)())pre_putc;
   int result;
-  
+
   config_test(1, 0, "test string one\n");
   result = builtin_echo("echo test string one");
   assert(putc_idx >= putc_expect_len, tests[1].results[0], "s", "FAIL - Printed less than the expected number of characters");
@@ -209,7 +209,7 @@ static uint32 run_echo(void) {
   assert(1, tests[1].results[3], "");
   assert(result > 24, tests[1].results[4], "s", "FAIL - Result was less than the number of characters");
   assert(result < 26, tests[1].results[4], "s", "FAIL - Result was greater than the number of characters");
-  
+
   t__reset();
   return 1;
 }
@@ -220,11 +220,11 @@ static uint32 run_hello(void) {
   config_test(2, 0, "Error - bad argument\n");
   result = builtin_hello("hello");
   assert(result == 1, tests[2].results[2], "sds", "FAIL - Returned ", result, " instead of 1");
-  
+
   config_test(2, 1, "Hello, a test example!\n");
   result = builtin_hello("hello a test example");
   assert(result == 0, tests[2].results[3], "sds", "FAIL - Returned ", result, " instead of 0");
-  
+
   t__reset();
   return 1;
 }

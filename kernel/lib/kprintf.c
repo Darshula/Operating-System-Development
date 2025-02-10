@@ -1,14 +1,7 @@
 #include <bareio.h>
 #include <barelib.h>
 
-/*
- *  In this file, we will write a 'kprintf' function used for the rest of
- *  the semester.  In is recommended  you  try to make your  function as
- *  flexible as possible to allow you to implement  new features  in the
- *  future.
- *  Use "va_arg(ap, int)" to get the next argument in a variable length
- *  argument list.
- */
+extern byte countDigits(int64);
 
 static int64 pow(int64 base, int power) {
   if (base == 0) {
@@ -24,11 +17,16 @@ static int64 pow(int64 base, int power) {
   return val;
 }
 
+/*
+ *  In this file, we will write a 'kprintf' function used for the rest of
+ *  the semester.  In is recommended  you  try to make your  function as
+ *  flexible as possible to allow you to implement  new features  in the
+ *  future.
+ *  Use "va_arg(ap, int)" to get the next argument in a variable length
+ *  argument list.
+ */
 static void printNumber(int64 number, int base) {
-  int basePower = 1;
-  while (number / pow(base, basePower)) {
-    ++basePower;
-  }
+  byte basePower = countDigits(number);
 
   char numAsStr[basePower + 1];
   numAsStr[basePower] = NULL;

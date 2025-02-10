@@ -1,29 +1,27 @@
-#include "shell.h"
 #include "bareio.h"
 #include "barelib.h"
+#include "shell.h"
 
 #define PROMPT "bareOS$ " /*  Prompt printed by the shell to the user  */
 #define EOF 26
 #define RUNNING 1024
 
-byte strEquals(char *str1, char *str2) {
-  while (true) {
-    if (*str1 != *str2) {
-      return 0;
-    }
-    if (*str1 == NULL) {
-      return 1;
-    }
-    ++str1;
-    ++str2;
+#define MAX_STRING_SIZE 1024
+
+byte countDigits(int64 number) {
+  if (number == 0) {
+    return 1;
   }
-  return 1;
+  int digits = 0;
+  while (number) {
+    number /= 10;
+    ++digits;
+  }
+  return digits;
 }
 
-void readLineInto(char **returnLine) {
-  static char line[MAX_STRING_SIZE];
+int readLineInto(char *returnLine) {
   int charsRead = 0;
-  byte bucketNumber = 0;
 
   char currentCharacter = uart_getc();
 
@@ -32,11 +30,59 @@ void readLineInto(char **returnLine) {
     if (currentCharacter == 127) {
       --charsRead;
     } else {
-      line[charsRead++] = currentCharacter;
+      returnLine[charsRead++] = currentCharacter;
     }
   }
-  line[charsRead] = NULL;
-  returnLine[bucketNumber] = line;
+  returnLine[charsRead] = NULL;
+  return charsRead;
+}
+
+void substituteValuesIntoString(char *commandLine, int lineSize,
+                                byte lastCommandStatus) {
+  char overflowWindow[2] = {};
+  byte hasOverflown = 0;
+  for (int i = 0, j = 0; i < lineSize + 1; ++i, ++j) {
+    if (commandLine[i] == '$') {
+      if (commandLine[i + 1] == '?') {
+        j = i;
+        ++i;
+
+        byte lastCommandStatusLength = countDigits(lastCommandStatus);
+
+        switch (lastCommandStatusLength) {
+        case 3:
+          hasOverflown = 1;
+          commandLine[j] = '0' + (lastCommandStatus / 100);
+          ++lineSize;
+          ++j;
+        case 2:
+          commandLine[j] = '0' + (lastCommandStatus / 10) % 10;
+          ++j;
+        case 1:
+          if (hasOverflown) {
+            overflowWindow[0] = commandLine[j];
+            i += 1;
+          } else {
+            --lineSize;
+          }
+          commandLine[j] = '0' + lastCommandStatus % 10;
+          ++i;
+          ++j;
+          break;
+        default:
+          break;
+        }
+      }
+    }
+    if (hasOverflown) {
+      overflowWindow[1] = overflowWindow[0];
+      overflowWindow[0] = commandLine[i];
+      commandLine[j] = overflowWindow[1];
+    } else {
+      commandLine[j] = commandLine[i];
+    }
+  }
+  commandLine[lineSize] = '\0';
 }
 
 /*
@@ -47,45 +93,51 @@ byte shell(char * /*unused*/) {
   byte lastCommandStatus = 0;
 
   while (true) {
-    char *commandLine[64] = {};
+    char commandLine[MAX_STRING_SIZE] = {};
 
     kprintf(PROMPT);
-    readLineInto(commandLine);
 
-    unsigned commandCharacterCount = 0;
-    char command[1024] = {'\0'};
+    const int lineSize = readLineInto(&commandLine[0]);
 
-    char *line = commandLine[0];
-    // byte foundCommand = 0;
-    while (*line != NULL) {
-      if (*line == ' ') {
-        if (command[0] != NULL) {
-          // ++foundCommand;
+    substituteValuesIntoString(&commandLine[0], lineSize, lastCommandStatus);
+
+    const byte commandsCount = 2;
+    const byte commandLengths[2] = {5, 4};
+    const char *commands[2] = {"hello", "echo"};
+
+    byte commandToExecute = commandsCount + 1;
+
+    for (byte i = 0; i < commandsCount; ++i) {
+      byte commandFound = 0;
+      for (byte j = 0; j < commandLengths[i]; ++j) {
+        if (commandLine[j] != commands[i][j]) {
+          if (commands[i][j] == '\0') {
+            kprintf("const char *, ...");
+          }
+          commandFound = 0;
           break;
         }
+        commandFound = 1;
       }
-      command[commandCharacterCount] = *line;
-      ++commandCharacterCount;
-      ++line;
-    }
-    while (*line != NULL) {
-    }
-
-    if (strEquals(command, "hello")) {
-      lastCommandStatus =
-          builtin_hello(commandLine[0] + commandCharacterCount + 1);
-    } else if (strEquals(command, "echo")) {
-      lastCommandStatus =
-          builtin_echo(commandLine[0] + commandCharacterCount + 1);
-    } else if (command[0] != NULL) {
-      kprintf("Unknown command: %s\n", command);
+      if (commandFound && (commandLine[commandLengths[i]] == ' ' ||
+                           commandLine[commandLengths[i]] == '\0')) {
+        commandToExecute = i;
+        break;
+      }
     }
 
-    if (lastCommandStatus != 0) {
-      kprintf("Command exited with status %d\n", lastCommandStatus);
-    }
+    lastCommandStatus = 0;
 
+    switch (commandToExecute) {
+    case 0:
+      lastCommandStatus = builtin_hello(commandLine);
+      break;
+    case 1:
+      lastCommandStatus = builtin_echo(commandLine);
+      break;
+    default:
+      kprintf("Unknown command\n");
+    }
   }
-
   return 0;
 }
