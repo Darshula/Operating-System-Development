@@ -5,10 +5,12 @@
 
 #include "barelib.h"
 #include "interrupts.h"
+#include "syscall.h"
+#include "thread.h"
 
 #define TRAP_TIMER_ENABLE 0xa0
 
-volatile uint32* clint_timer_addr  = (uint32*)0x2004000;
+volatile uint32 *clint_timer_addr = (uint32 *)0x2004000;
 const uint32 timer_interval = 100000;
 
 /*
@@ -22,14 +24,14 @@ void init_clk(void) {
 
 /*
  * This function is triggered every 'timer_interval' microseconds
- * automatically.  (see '__traps' in bootstrap.s)
+ * automatically. (see '__traps' in bootstrap.s)
  */
 s_interrupt handle_clk(void) {
   acknowledge_interrupt();
   /* Student timer code goes here */
   /* ---------------------------- */
 
-
+  (void)raise_syscall(RESCHED);
 
   /* ---------------------------- */
 }

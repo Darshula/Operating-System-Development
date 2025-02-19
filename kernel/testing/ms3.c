@@ -121,6 +121,12 @@ static uint32 pre_putc(char* result, char ch) {
   return 1;
 }
 
+static uint32 pre_join(int32* result, uint32 tid) {
+  if (tid == 1)
+    t__analytics[JOIN_THREAD_REF].numcalls -= 1;
+  return 0;
+}
+
 static char* input = "echo me\nhello world\n";
 static uint32 pre_getc(char* result) {
   static int32 idx = 0;
@@ -135,6 +141,7 @@ static uint32 pre_shell(int32* result, char* arg) {
   app = "shell";
   t__analytics[UART_GETC_REF].precall = (uint32 (*)())pre_getc;
   t__analytics[UART_PUTC_REF].precall = (uint32 (*)())pre_putc;
+  //t__reset_analytics();
   return 0;
 }
 
@@ -169,7 +176,7 @@ static uint32 pre_ctxsw(uint64** new, uint64** old) {
   else
     assert(thread_table[expected_old_thread].state == TH_READY, tests[5].results[2], "s", "FAIL - Old thread not set to ready before ctxsw");
   assert(thread_table[expected_new_thread].state == TH_RUNNING, tests[5].results[3], "s", "FAIL - New thread not set to running before ctxsw");
-  
+
 
   return 1;
 }
@@ -190,7 +197,7 @@ static uint32 setup_suspend(void) {
   assert(result == -1, tests[1].results[1], "s", "FAIL - Thread does not return proper value for TH_FREE thread");
   assert(t__analytics[RESCHED_REF].numcalls == 0, tests[1].results[1], "s", "FAIL - resched called on invalid thread");
 
-  t__reset_analytics();	
+  t__reset_analytics();
   thread_table[1].state = TH_DEFUNCT;
   result = suspend_thread(1);
   assert(result == -1, tests[1].results[1], "s", "FAIL - Thread does not return proper value for TH_DEFUNCT thread");
@@ -217,7 +224,7 @@ static uint32 setup_suspend(void) {
 static uint32 setup_resume(void) {
   int result;
   phase = 2;
-  
+
   thread_table[1].state = TH_FREE;
   t__reset_analytics();
   result = resume_thread(1);
@@ -273,7 +280,7 @@ static uint32 setup_join(void) {
   result = join_thread(NTHREADS);
   assert(result == -1, tests[3].results[1], "s", "FAIL - Thread does not return proper value for out of bound thread id");
   assert(t__analytics[RESCHED_REF].numcalls == 0, tests[3].results[1], "s", "FAIL - resched called on invalid thread");
-  
+
   t__reset();
   return 0;
 }
@@ -285,19 +292,21 @@ static uint32 setup_shell(void) {
   t__analytics[SHELL_REF].precall = (uint32 (*)())pre_shell;
   t__analytics[ECHO_REF].precall = (uint32 (*)())pre_echo;
   t__analytics[HELLO_REF].precall = (uint32 (*)())pre_hello;
-  
+  t__analytics[JOIN_THREAD_REF].precall = (uint32 (*)())pre_join;
+
   return 0;
 }
 
 static uint32 setup_resched(void) {
   t__analytics[RESCHED_REF].precall = NULL;
+  t__analytics[JOIN_THREAD_REF].precall = NULL;
   t__analytics[CTXSW_REF].precall = (uint32 (*)())pre_ctxsw;
   // setup_ctx(new, old, count);
 
   // Create 2 threads
   thread_table[0].state = TH_RUNNING;
   thread_table[1].state = TH_READY;
-  
+
   // Call resched
   setup_ctxsw(1, 0, 2);
   resched();
@@ -311,7 +320,7 @@ static uint32 setup_resched(void) {
   thread_table[1].state = TH_READY;
   thread_table[2].state = TH_READY;
   current_thread = 0;
-  
+
   // Call resched
   setup_ctxsw(1, 0, 3);
   resched();
@@ -330,11 +339,11 @@ static uint32 setup_resched(void) {
   thread_table[1].state = TH_READY;
   thread_table[2].state = TH_FREE;
   current_thread = 0;
-  
+
   // Call resched
   setup_ctxsw(1, 0, 4);
   resched();
-  
+
   // Reset threads to -2:RUNNING,-1:SUSPEND,4:READY
   thread_table[0].state = TH_FREE;
   thread_table[1].state = TH_FREE;
@@ -344,7 +353,7 @@ static uint32 setup_resched(void) {
   thread_table[8].state = TH_SUSPEND;
   thread_table[9].state = TH_DEFUNCT;
   current_thread = 7;
-  
+
   // Call resched
   setup_ctxsw(4, 7, 3);
   resched();
@@ -355,7 +364,7 @@ static uint32 setup_resched(void) {
   while (1) {
 
   }
-  
+
   t__reset();
   return 0;
 }

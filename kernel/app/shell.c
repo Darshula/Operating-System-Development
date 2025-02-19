@@ -1,8 +1,9 @@
+#include "shell.h"
 #include "bareio.h"
 #include "barelib.h"
-#include "shell.h"
+#include "thread.h"
 
-#define PROMPT "bareOS$ " /*  Prompt printed by the shell to the user  */
+#define PROMPT "bareOS$ " // Prompt printed by the shell to the user
 #define EOF 26
 #define RUNNING 1024
 
@@ -85,10 +86,10 @@ void substituteValuesIntoString(char *commandLine, int lineSize,
   commandLine[lineSize] = '\0';
 }
 
-/*
- * 'shell' loops forever, prompting the user for input, then calling a function
- * based on the text read in from the user.
- */
+// /*
+//  * 'shell' loops forever, prompting the user for input, then calling a function
+//  * based on the text read in from the user.
+//  */
 byte shell(char * /*unused*/) {
   byte lastCommandStatus = 0;
 
@@ -112,7 +113,6 @@ byte shell(char * /*unused*/) {
       for (byte j = 0; j < commandLengths[i]; ++j) {
         if (commandLine[j] != commands[i][j]) {
           if (commands[i][j] == '\0') {
-            kprintf("const char *, ...");
           }
           commandFound = 0;
           break;
@@ -130,10 +130,15 @@ byte shell(char * /*unused*/) {
 
     switch (commandToExecute) {
     case 0:
-      lastCommandStatus = builtin_hello(commandLine);
+      int32 hello_thread = create_thread(&builtin_hello, commandLine, lineSize);
+      resume_thread(hello_thread);
+      lastCommandStatus = join_thread(hello_thread);
       break;
     case 1:
-      lastCommandStatus = builtin_echo(commandLine);
+      int32 echo_thread = create_thread(&builtin_echo, commandLine, lineSize);
+      resume_thread(echo_thread);
+      lastCommandStatus = join_thread(echo_thread);
+      // newThreadProcess(&builtin_echo, commandLine, lineSize);
       break;
     default:
       kprintf("Unknown command\n");

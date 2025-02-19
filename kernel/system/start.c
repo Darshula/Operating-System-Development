@@ -1,6 +1,7 @@
 #include "bareio.h"
 #include "barelib.h"
 #include "shell.h"
+#include "thread.h"
 
 void initialize(void);
 void display_kernel_info(void);
@@ -14,9 +15,10 @@ void display_kernel_info(void);
 static void root_thread(void) {
   /* Post-boot student code goes here */
   /* -------------------------------- */
-  // while (true) {
-    shell("");
-  // }
+
+  uint32 shell_thread = create_thread(&shell, "", 1);
+  resume_thread(shell_thread);
+  join_thread(shell_thread);
 }
 
 /*

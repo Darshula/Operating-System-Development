@@ -1,3 +1,4 @@
+#include "bareio.h"
 #include <barelib.h>
 #include <thread.h>
 #include <interrupts.h>
@@ -31,14 +32,14 @@ int32 create_thread(void* proc, char* arg, uint32 arglen) {
 
   if (arglen > THREAD_STACK_SZ / 2)                               /*  Ensure the argument does not overrun the thread's  */
     return -2;                                                    /*  stack                                              */
-  
+
   stkptr = ((byte*)get_stack(i));
   pad = (arglen % 4 ? arglen % 4 : 4);           /*  Align argument with between 1 and 4 \0 chars       */
-  
+
   stkptr = stkptr - (pad + arglen);              /*  Push the top of the stock down below the args  */
   for (j=0; j<arglen; j++) stkptr[j] = arg[j];   /*  Copy arg above of the stack                    */
   for (; j<pad+arglen; j++) stkptr[j] = '\0';    /*  Pad top of stack with 0s to prevent overflow   */
-  
+
   ctxptr = (uint64*)stkptr;
   thread_table[i].priority = 0;                /*                                                                */
   thread_table[i].state = TH_SUSPEND;          /*                                                                */
@@ -47,6 +48,5 @@ int32 create_thread(void* proc, char* arg, uint32 arglen) {
   ctxptr[-1] = (uint64)trampoline;             /*  [-1] Return address after context switch in Machine privilage */
   ctxptr[-2] = (uint64)proc;                   /*  [-2] 'a0' register or first argument to the wrapper function  */
   ctxptr[-3] = (uint64)wrapper;                /*  [-3] Return point after returning from system call            */
-
   return i;
 }
