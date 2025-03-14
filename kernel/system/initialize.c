@@ -1,6 +1,7 @@
 #include "bareio.h"
 #include "barelib.h"
 #include "interrupts.h"
+#include "queue.h"
 #include "thread.h"
 
 void display_kernel_info(void) {
@@ -23,5 +24,6 @@ void display_kernel_info(void) {
 void initialize(void) {
   init_uart();
   init_interrupts();
+  init_queues();
   init_threads();
 }

@@ -1,5 +1,6 @@
 #include "barelib.h"
 #include "interrupts.h"
+#include "queue.h"
 #include "syscall.h"
 #include "thread.h"
 
@@ -13,6 +14,23 @@ int32 suspend_thread(uint32 threadid) {
       thread_table[threadid].state != TH_READY) {
     return -1;
   }
+
+  if (thread_table[threadid].state == TH_READY) {
+    queue_t *readyThread = &queue_table[threadid];
+    if (readyThread->qprev != NULL) {
+      readyThread->qprev->qnext = readyThread->qnext;
+    }
+    if (readyThread->qnext != NULL) {
+      readyThread->qnext->qprev = readyThread->qprev;
+    }
+    if (ready_list.qnext == readyThread) {
+      ready_list.qnext = readyThread->qnext;
+    }
+    readyThread->qnext = NULL;
+    readyThread->qprev = NULL;
+    readyThread->key = 0;
+  }
+
   thread_table[threadid].state = TH_SUSPEND;
   (void)raise_syscall(RESCHED);
   return (int32)threadid;

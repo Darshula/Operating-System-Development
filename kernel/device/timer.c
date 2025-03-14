@@ -5,6 +5,8 @@
 
 #include "barelib.h"
 #include "interrupts.h"
+#include "queue.h"
+#include "sleep.h"
 #include "syscall.h"
 #include "thread.h"
 
@@ -31,6 +33,22 @@ s_interrupt handle_clk(void) {
   /* Student timer code goes here */
   /* ---------------------------- */
 
+  if (sleep_list.qnext != &sleep_list) {
+    sleep_list.qnext->key -= 10;
+
+    while (sleep_list.qnext != &sleep_list && sleep_list.qnext->key <= 0) {
+      uint32 threadid = sleep_list.qnext - queue_table;
+      queue_t *zeroDelayThreads = sleep_list.qnext;
+
+      zeroDelayThreads->qprev->qnext = zeroDelayThreads->qnext;
+      zeroDelayThreads->qnext->qprev = zeroDelayThreads->qprev;
+      zeroDelayThreads->qprev = NULL;
+      zeroDelayThreads->qnext = NULL;
+
+      thread_table[threadid].state = TH_READY;
+      enqueue_thread(&ready_list, threadid);
+    }
+  }
   (void)raise_syscall(RESCHED);
 
   /* ---------------------------- */

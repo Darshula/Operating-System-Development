@@ -40,7 +40,7 @@ static void printNumber(int64 number, int base) {
 }
 
 void kprintf(const char *format, ...) {
-  va_list argsList = nullptr;
+  va_list argsList = NULL;
   va_start(argsList, format);
 
   while (*format) {
