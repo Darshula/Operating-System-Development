@@ -1,6 +1,7 @@
 #include "bareio.h"
 #include "barelib.h"
 #include "interrupts.h"
+#include "semaphore.h"
 #include "syscall.h"
 #include "thread.h"
 
@@ -13,9 +14,7 @@ int32 join_thread(uint32 threadid) {
   if (thread_table[threadid].state == TH_FREE) {
     return -1;
   }
-  while (thread_table[threadid].state != TH_DEFUNCT) {
-    (void)raise_syscall(RESCHED);
-  }
+  wait_sem(&thread_table[threadid].semaphore);
   byte return_value = thread_table[threadid].retval;
   thread_table[threadid].state = TH_FREE;
   return return_value;
