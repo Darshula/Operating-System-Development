@@ -6,4 +6,6 @@
 #define MILESTONE_4
 #define MILESTONE_5
 #define MILESTONE_6
+#define MILESTONE_7
+#define MILESTONE_8
 #endif
