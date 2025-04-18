@@ -87,13 +87,14 @@ void substituteValuesIntoString(char *commandLine, int lineSize,
 }
 
 // /*
-//  * 'shell' loops forever, prompting the user for input, then calling a function
+//  * 'shell' loops forever, prompting the user for input, then calling a
+//  function
 //  * based on the text read in from the user.
 //  */
 byte shell(char * /*unused*/) {
   byte lastCommandStatus = 0;
 
-  while (true) {
+  while (1) {
     char commandLine[MAX_STRING_SIZE] = {};
 
     kprintf(PROMPT);
@@ -138,7 +139,6 @@ byte shell(char * /*unused*/) {
       int32 echo_thread = create_thread(&builtin_echo, commandLine, lineSize);
       resume_thread(echo_thread);
       lastCommandStatus = join_thread(echo_thread);
-      // newThreadProcess(&builtin_echo, commandLine, lineSize);
       break;
     default:
       kprintf("Unknown command\n");

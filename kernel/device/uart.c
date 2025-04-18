@@ -1,5 +1,6 @@
 #include "barelib.h"
 #include "interrupts.h"
+#include "tty.h"
 
 #define UART_PRIO_ADDR        0xc000028   /*  These  values and  addresses  are used to  setup  */
 #define UART_ENABLE           0x400       /*  the UART on the PLIC.  The addresses must be set  */
@@ -60,10 +61,23 @@ void set_uart_interrupt(byte enabled) {
  */
 void uart_handler(void) {
   byte code = uart[UART0_INT_STAT] & UART_INT_MASK;
-  if (code == UART_RX_INTR)                              /*  If interrupt was caused by a keypress                                                  */
-    readchar = uart[UART0_RW_REG];                       /*    Read UART and save the char in 'readchar'.  -- This text replaced in Milestone 8 --  */
-  else if (code == UART_TX_INTR)                         /*  If interrupt was caused by UART awaiting char                                          */
-    return;                                              /*    Do nothing, for now                         -- This text replaced in Milestone 8 --  */
+  if (code == UART_RX_INTR) {  // If interrupt was caused by a keypress
+    char character = uart[UART0_RW_REG];
+    ring_putc(character, &tty_in);
+    ring_putc(character, &tty_out);
+    set_uart_interrupt(1);
+    if (character == '\n') {
+      for (int i = 0; i < tty_in.count; ++i) {
+        post_sem(&tty_in.sem);
+      }
+   }
+  } else if (code == UART_TX_INTR){  // If interrupt was caused by UART awaiting char
+    uart[UART0_RW_REG] = ring_getc(&tty_out);
+    if (!tty_out.count) {
+      set_uart_interrupt(0);
+    }
+    post_sem(&tty_out.sem);
+  }
 }
 
 /*

@@ -1,7 +1,7 @@
 #ifndef H_TTY
 #define H_TTY
 
-#include <semaphore.h>
+#include "semaphore.h"
 #define TTY_BUFFLEN 128
 
 typedef struct {
@@ -17,6 +17,9 @@ extern ring_buffer_t tty_out;  /* Ring Buffer used for characters sent to the UA
 void init_tty(void);
 char tty_getc(void);
 void tty_putc(char);
+
+void ring_putc(char, ring_buffer_t *);
+char ring_getc(ring_buffer_t *);
 
 void set_uart_interrupt(byte);
 

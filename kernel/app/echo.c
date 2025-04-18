@@ -6,7 +6,7 @@
 extern int readLineInto(char *);
 
 byte strEquals(char *str1, char *str2) {
-  while (true) {
+  while (1) {
     if (*str1 != *str2) {
       return 0;
     }
@@ -29,7 +29,7 @@ byte builtin_echo(char *arg) {
   arg += 5;
   if (*arg == NULL) {
     int charsRead = 0;
-    while (true) {
+    while (1) {
       char args[MAX_STRING_SIZE] = {};
       charsRead += readLineInto(args);
       if (strEquals(args, "")) {
