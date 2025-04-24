@@ -1,9 +1,11 @@
 #include "bareio.h"
 #include "barelib.h"
+#include "fs.h"
 #include "interrupts.h"
+#include "malloc.h"
 #include "queue.h"
-#include "tty.h"
 #include "thread.h"
+#include "tty.h"
 
 void display_kernel_info(void) {
   /* Pre-boot student code goes here */
@@ -26,6 +28,7 @@ void initialize(void) {
   init_uart();
   init_interrupts();
   init_queues();
+  init_heap();
   init_tty();
   init_threads();
 }
