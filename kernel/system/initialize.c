@@ -31,4 +31,8 @@ void initialize(void) {
   init_heap();
   init_tty();
   init_threads();
+
+  mk_ramdisk(MDEV_BLOCK_SIZE, MDEV_NUM_BLOCKS);
+  mkfs();
+  mount_fs();
 }
