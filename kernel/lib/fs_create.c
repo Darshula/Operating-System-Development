@@ -1,9 +1,5 @@
-#include <barelib.h>
-#include <fs.h>
-
-extern fsystem_t *fsd;
-
-#include "bareio.h"
+#include "barelib.h"
+#include "fs.h"
 
 /*  Search for 'filename' in the root directory.  If the  *
  *  file exists,  returns an error.  Otherwise, create a  *
